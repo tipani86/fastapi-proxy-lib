@@ -569,6 +569,14 @@ class ForwardHttpProxy(BaseHttpProxy):
             return await self.send_request_to_target(
                 request=request, target_url=target_url
             )
+        except httpx.TimeoutException as e:
+            # Expected upstream failures are not application crashes. Never include
+            # exception text or request URLs: either may contain credentials.
+            return return_err_msg_response(
+                {"err_type": type(e).__name__, "msg": "Upstream request timed out."},
+                status_code=starlette_status.HTTP_504_GATEWAY_TIMEOUT,
+                logger=_logger.warning,
+            )
         # 需要检查客户端输入的url是否合法，包括缺少scheme; 如果不合符会引发 _400 异常
         except _400_ERROR_NEED_TO_BE_CATCHED_IN_FORWARD_PROXY as e:
             return return_err_msg_response(
