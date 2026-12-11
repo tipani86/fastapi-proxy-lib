@@ -14,6 +14,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl wget && \
 # Copy application code
 COPY . /app
 
+# Use this checkout, not the registry copy pulled in by requirements.txt.
+RUN pip install --no-cache-dir --no-deps .
+
 EXPOSE 8000
 
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
